@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
@@ -39,8 +41,6 @@ export default function Chatbot() {
     }
   };
 
-  const quickReplies = ["How do I report a lost item?", "How do I claim an item?", "Show Electronics items"];
-
   return (
     <div className="chatbot">
       {open && (
@@ -51,14 +51,17 @@ export default function Chatbot() {
           </header>
           <div className="chat-messages">
             {messages.map((message, index) => (
-              <div key={index} className={`chat-message ${message.role}`}>{message.text}</div>
+              <div key={index} className={`chat-message ${message.role}`}>
+                {message.role === "bot" ? (
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {message.text}
+                  </ReactMarkdown>
+                ) : (
+                  message.text
+                )}
+              </div>
             ))}
             {loading && <div className="chat-message bot chat-loading"><span></span><span></span><span></span></div>}
-            {messages.length === 1 && (
-              <div className="chat-quick-replies">
-                {quickReplies.map((reply) => <button type="button" key={reply} onClick={() => setInput(reply)}>{reply}</button>)}
-              </div>
-            )}
             <div ref={endRef} />
           </div>
           <form className="chat-form" onSubmit={send}>
